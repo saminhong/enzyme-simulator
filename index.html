@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>생명과학Ⅱ 자율탐구 by 홍사민(30625)</title>
+<style>
+  :root{
+    --paper:#FBFBF8;
+    --ink:#15325B;        /* 충남고 네이비 잉크 */
+    --ink-soft:#43577A;
+    --cold:#2E6FB7;
+    --warm:#2E8B6F;       /* 최적 */
+    --hot:#C0392B;
+    --line:#E4E3DB;
+    --line-strong:#CFCEC4;
+    --gray:#6B7280;
+    --shadow:0 1px 0 rgba(21,50,91,.04), 0 8px 28px -16px rgba(21,50,91,.28);
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    line-height:1.6; letter-spacing:-0.01em;
+  }
+  .num{font-variant-numeric:tabular-nums; font-feature-settings:"tnum"; }
+  .wrap{max-width:760px; margin:0 auto; padding:28px 20px 64px;}
+
+  /* ---------- header ---------- */
+  header.lab{border-bottom:1px solid var(--line-strong); padding-bottom:18px; margin-bottom:24px;}
+  .eyebrow{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-soft); font-weight:700;}
+  h1{font-size:26px; line-height:1.25; margin:8px 0 6px; font-weight:800; letter-spacing:-0.02em;}
+  .sub{color:var(--gray); font-size:14px; margin:0;}
+  .formula{display:inline-block; margin-top:12px; font-size:13px; color:var(--ink-soft);
+    background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 11px;}
+  .formula b{color:var(--hot);}
+
+  /* ---------- stepper ---------- */
+  .stepper{display:flex; gap:6px; margin:0 0 22px; flex-wrap:wrap;}
+  .stepper button{
+    flex:1 1 auto; min-width:74px; appearance:none; cursor:pointer;
+    background:#fff; border:1px solid var(--line); color:var(--gray);
+    border-radius:8px; padding:8px 4px 7px; font-size:12px; font-weight:700; letter-spacing:-0.01em;
+    display:flex; flex-direction:column; align-items:center; gap:3px; transition:.15s;
+  }
+  .stepper button .n{font-size:11px; color:var(--line-strong); font-weight:800;}
+  .stepper button[aria-current="true"]{border-color:var(--ink); color:var(--ink); box-shadow:var(--shadow);}
+  .stepper button[aria-current="true"] .n{color:var(--ink);}
+  .stepper button.done{color:var(--ink-soft);}
+  .stepper button.done .n{color:var(--warm);}
+  .stepper button:disabled{cursor:not-allowed; opacity:.55;}
+  .stepper button:focus-visible{outline:2px solid var(--cold); outline-offset:2px;}
+
+  /* ---------- card ---------- */
+  .card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; box-shadow:var(--shadow);}
+  .card h2{font-size:19px; margin:0 0 4px; font-weight:800; letter-spacing:-0.02em;}
+  .card .lead{color:var(--ink-soft); font-size:14.5px; margin:0 0 18px;}
+  p{margin:0 0 12px;}
+  .muted{color:var(--gray); font-size:13.5px;}
+  .callout{border-left:3px solid var(--ink); background:#F6F8FB; padding:12px 14px; border-radius:0 8px 8px 0; font-size:13.5px; color:var(--ink-soft); margin:14px 0;}
+  .callout b{color:var(--ink);}
+
+  /* ---------- buttons ---------- */
+  .btn{appearance:none; cursor:pointer; border:none; border-radius:9px; font-weight:700; font-size:14px;
+    padding:11px 18px; transition:.15s; letter-spacing:-0.01em;}
+  .btn-primary{background:var(--ink); color:#fff;}
+  .btn-primary:hover{background:#0f2647;}
+  .btn-ghost{background:#fff; color:var(--ink); border:1px solid var(--line-strong);}
+  .btn-ghost:hover{border-color:var(--ink);}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  .btn:focus-visible{outline:2px solid var(--cold); outline-offset:2px;}
+  .nav{display:flex; justify-content:space-between; gap:10px; margin-top:22px;}
+
+  /* ---------- intro figure ---------- */
+  .reaction{display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;
+    text-align:center; margin:18px 0; font-size:13px; color:var(--ink-soft);}
+  .chip{background:#F6F8FB; border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-width:96px;}
+  .chip b{display:block; font-size:15px; color:var(--ink);}
+  .arrow{font-size:20px; color:var(--line-strong);}
+
+  /* ---------- design / conditions ---------- */
+  .cond-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(86px,1fr)); gap:8px; margin:6px 0 4px;}
+  .cond{border:1px solid var(--line); border-radius:10px; padding:10px 6px; text-align:center; font-weight:700;
+    font-size:15px; background:#fff;}
+  .cond small{display:block; font-weight:600; font-size:11px; color:var(--gray); margin-top:2px;}
+
+  /* ---------- measurement ---------- */
+  .measure{display:grid; grid-template-columns:140px 1fr; gap:20px; align-items:center;}
+  @media(max-width:520px){.measure{grid-template-columns:1fr;}}
+  .beaker-wrap{display:flex; flex-direction:column; align-items:center; gap:8px;}
+  .beaker{position:relative; width:128px; height:158px;}
+  .glass{position:absolute; inset:0; border:2.5px solid var(--line-strong); border-top:none;
+    border-radius:6px 6px 16px 16px; overflow:hidden; background:#fff;}
+  .liquid{position:absolute; left:0; right:0; bottom:0; height:76%; transition:background .4s;
+    border-top:2px solid rgba(21,50,91,.12);}
+  .bubble{position:absolute; bottom:4px; border-radius:50%;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 0 3px rgba(21,50,91,.12);
+    animation:rise linear infinite;}
+  .bubble::after{content:""; position:absolute; top:18%; left:22%; width:32%; height:32%;
+    border-radius:50%; background:rgba(255,255,255,.75);}
+  @keyframes rise{
+    0%{transform:translateY(0) scale(.5); opacity:0;}
+    12%{opacity:1;}
+    85%{opacity:.95;}
+    100%{transform:translateY(-128px) scale(1.05); opacity:0;}
+  }
+  @media(prefers-reduced-motion:reduce){ .bubble{animation:none; opacity:.85;} }
+  .thermo{font-size:13px; font-weight:800;}
+  .beaker-status{font-size:11.5px; color:var(--gray); font-weight:700; letter-spacing:.02em;}
+  .readout{font-size:13px; color:var(--gray);}
+  .readout .big{font-size:34px; font-weight:800; color:var(--ink); line-height:1;}
+  .readout .unit{font-size:13px; color:var(--gray); font-weight:600;}
+  .progress-line{font-size:12.5px; color:var(--gray); margin:14px 0 8px; font-weight:600;}
+  .measure-list{display:flex; flex-wrap:wrap; gap:7px;}
+  .pill{border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:13px; font-weight:700;
+    cursor:pointer; background:#fff; transition:.15s; color:var(--ink-soft);}
+  .pill:hover{border-color:var(--ink);}
+  .pill.active{border-color:var(--ink); color:var(--ink); box-shadow:var(--shadow);}
+  .pill.measured{background:#F2F7F4; border-color:#BFE0D3; color:var(--warm);}
+  .pill:focus-visible{outline:2px solid var(--cold); outline-offset:2px;}
+
+  /* ---------- bar chart ---------- */
+  .chart{margin-top:8px;}
+  .bars{display:flex; align-items:flex-end; gap:10px; height:190px; padding:0 2px; border-bottom:1.5px solid var(--line-strong);}
+  .barcol{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:4px;}
+  .barval{font-size:11px; font-weight:800;}
+  .bar{width:74%; max-width:34px; border-radius:4px 4px 0 0; transition:height .5s cubic-bezier(.2,.7,.2,1); min-height:2px;}
+  .xlabels{display:flex; gap:10px; padding:6px 2px 0;}
+  .xlabels span{flex:1; text-align:center; font-size:11px; color:var(--gray); font-weight:700;}
+
+  /* paired bars (verification) */
+  .pair-bars{display:flex; align-items:flex-end; gap:14px; height:200px; padding:0 2px; border-bottom:1.5px solid var(--line-strong);}
+  .paircol{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+  .duo{display:flex; align-items:flex-end; gap:5px; height:100%;}
+  .duo .barwrap{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:3px;}
+  .duo .bar{width:16px;}
+  .duo .barval{font-size:10px; font-weight:800; white-space:nowrap;}
+  .tag{margin-top:6px; font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:5px; white-space:nowrap;}
+  .tag.rev{background:#EAF4EF; color:var(--warm);}
+  .tag.irrev{background:#F9EBE9; color:var(--hot);}
+  .tag.opt{background:#EEF2F8; color:var(--ink);}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--gray); margin:14px 0 2px; font-weight:600;}
+  .legend i{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px;}
+
+  /* curve svg */
+  .curve-box{width:100%; overflow:visible;}
+  .gridline{stroke:var(--line); stroke-width:1;}
+  .axis{stroke:var(--line-strong); stroke-width:1.5;}
+  .axis-label{fill:var(--gray); font-size:10px; font-weight:700;}
+  .curve-path{fill:none; stroke:var(--ink); stroke-width:2.4; stroke-linejoin:round; stroke-linecap:round;}
+  .dot{stroke:#fff; stroke-width:1.6;}
+
+  .summary-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0;}
+  @media(max-width:520px){.summary-grid{grid-template-columns:1fr;}}
+  .sbox{border:1px solid var(--line); border-radius:12px; padding:14px 16px;}
+  .sbox h3{margin:0 0 6px; font-size:14px; font-weight:800;}
+  .sbox.cold h3{color:var(--cold);} .sbox.cold{background:#F4F8FC;}
+  .sbox.hot h3{color:var(--hot);} .sbox.hot{background:#FCF5F4;}
+  .sbox p{font-size:13px; color:var(--ink-soft); margin:0;}
+
+  footer{margin-top:28px; text-align:center; font-size:12px; color:var(--gray);}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="lab">
+    <div class="eyebrow">생명과학Ⅱ 자율탐구 · 홍사민(30625)</div>
+    <h1>효소 온도 반응 실험실</h1>
+    <p class="sub">감자즙 속 효소 <b>카탈레이스</b>가 <b>과산화수소(H₂O₂)</b>를 물과 산소로 분해할 때 발생하는 거품의 양으로 반응 속도를 비교합니다. 0℃부터 80℃까지 온도를 바꿔 가며, 온도가 효소의 작용에 어떤 영향을 주는지, 그리고 낮아진 활성이 다시 회복되는지를 단계별로 확인합니다.</p>
+    <span class="formula">2 H₂O₂ &nbsp;—(카탈레이스)→&nbsp; 2 H₂O &nbsp;+&nbsp; <b>O₂↑</b> (거품)</span>
+  </header>
+
+  <nav class="stepper" id="stepper" aria-label="실험 단계"></nav>
+
+  <main class="card" id="panel" aria-live="polite"></main>
+
+  <footer>
+    제작: 30625 홍사민 · 학급 공유용 효소 실험 시뮬레이터<br>
+    실제 교실 시연은 얼음물·상온 조건, 나머지 조건은 본 시뮬레이터로 보완합니다.
+  </footer>
+</div>
+
+<script>
+/* ---------------- 과학 모델 ---------------- */
+// kinetic(T): 분자 운동에 따른 반응 속도 인자 (Q10≈1.7, 37℃ 기준=1)
+function kinetic(T){ return Math.pow(1.7,(T-37)/10); }
+// native(T): 변성되지 않고 남은 효소 비율 (고온일수록 0에 수렴, 비가역)
+function nativeFrac(T){ return 1/(1+Math.exp((T-44)/3)); }
+// 처리 온도에서 바로 측정한 활성
+function processed(T){ return nativeFrac(T)*kinetic(T)*100; }
+// 처리 후 37℃로 되돌려 측정한 활성 (변성된 부분은 회복 안 됨)
+function recovered(T){ return nativeFrac(Math.max(T,37))*kinetic(37)*100; }
+
+const CONDS = [0,10,20,37,50,60,80];
+const MAXREF = processed(37);              // 기준 최대 활성(≈91)
+function condLabel(T){ return T<37?'저온':(T>37?'고온':'최적'); }
+function condColor(T){ return T<37?'var(--cold)':(T>37?'var(--hot)':'var(--warm)'); }
+
+/* 측정 상태 저장 */
+const state = { measured:{}, current:0, verifyTemp:0, returned:false, verified:{} };
+
+/* ---------------- 단계 정의 ---------------- */
+const STEPS = ['도입','실험 설계','반응 측정','결과 곡선','온도 복귀 검증','검증 결과','정리'];
+let step = 0;
+
+const stepper = document.getElementById('stepper');
+const panel = document.getElementById('panel');
+
+function buildStepper(){
+  stepper.innerHTML='';
+  STEPS.forEach((label,i)=>{
+    const b=document.createElement('button');
+    b.innerHTML=`<span class="n">0${i+1}</span>${label}`;
+    if(i===step) b.setAttribute('aria-current','true');
+    if(i<step) b.classList.add('done');
+    // 측정 단계(2)를 통과해야 결과/검증 단계로 점프 가능
+    const measuredAll = CONDS.every(t=>state.measured[t]!==undefined);
+    if(i>2 && !measuredAll) b.disabled=true;
+    b.onclick=()=>{ if(!b.disabled){ step=i; render(); } };
+    stepper.appendChild(b);
+  });
+}
+
+/* ---------------- 렌더 ---------------- */
+function render(){
+  buildStepper();
+  panel.innerHTML = VIEWS[step]();
+  attachHandlers();
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+const VIEWS = {
+  0:()=>`
+    <h2>무엇을 알아볼까요?</h2>
+    <p class="lead">효소는 단백질로 이루어진 생체 촉매입니다. 이 실험에서는 온도가 효소의 작용에 어떤 영향을 주는지 확인합니다.</p>
+    <div class="reaction">
+      <div class="chip">감자즙<b>카탈레이스</b></div>
+      <span class="arrow">＋</span>
+      <div class="chip">과산화수소<b>H₂O₂</b></div>
+      <span class="arrow">→</span>
+      <div class="chip">발생하는<b>O₂ 거품</b></div>
+    </div>
+    <p class="muted">거품(산소)이 많이 발생할수록 효소의 반응 속도가 빠르다는 뜻입니다. 온도를 바꿔 가며 거품의 양을 비교해 봅시다.</p>
+    <div class="callout">교실에서는 안전·장비의 제약으로 <b>얼음물과 상온</b>만 직접 시연합니다. 60℃ 가열과 <b>온도를 되돌리는 검증</b>처럼 교실에서 보기 어려운 조건을 이 시뮬레이터로 다룹니다.</div>
+    <div class="nav"><span></span><button class="btn btn-primary" data-go="1">실험 설계하기 →</button></div>`,
+
+  1:()=>`
+    <h2>실험 조건 설계</h2>
+    <p class="lead">0℃부터 80℃까지 7개의 온도 조건에서 같은 효소·기질로 반응 속도를 측정합니다. 다른 조건(효소·기질 양, 시간)은 모두 같게 통제합니다.</p>
+    <div class="cond-grid">
+      ${CONDS.map(t=>`<div class="cond" style="border-color:${condColor(t)}55">${t}℃<small style="color:${condColor(t)}">${condLabel(t)}</small></div>`).join('')}
+    </div>
+    <div class="callout"><b>독립변인</b> 온도 · <b>종속변인</b> 반응 속도(거품 양) · <b>통제변인</b> 효소·과산화수소 농도와 양, 반응 시간</div>
+    <p class="muted">설계가 끝났습니다. 이제 각 온도에서 직접 반응을 측정해 봅시다.</p>
+    <div class="nav"><button class="btn btn-ghost" data-go="0">← 이전</button><button class="btn btn-primary" data-go="2">반응 측정하기 →</button></div>`,
+
+  2:()=>{
+    const done = CONDS.filter(t=>state.measured[t]!==undefined).length;
+    const cur = state.current;
+    const val = state.measured[cur];
+    const isM = val!==undefined;
+    return `
+    <h2>반응 측정</h2>
+    <p class="lead">측정할 온도를 고른 뒤 <b>‘반응 측정’</b>을 누르면, 과산화수소를 넣은 것처럼 반응이 시작되어 거품(산소)이 발생합니다. 거품이 많을수록 반응 속도가 빠릅니다.</p>
+    <div class="measure-list" id="pills">
+      ${CONDS.map(t=>`<button class="pill ${t===cur?'active':''} ${state.measured[t]!==undefined?'measured':''}" data-temp="${t}">${t}℃ ${state.measured[t]!==undefined?'✓':''}</button>`).join('')}
+    </div>
+    <div class="progress-line">측정 완료 <span class="num">${done}/${CONDS.length}</span></div>
+    <div class="measure">
+      <div class="beaker-wrap">
+        <div class="thermo" style="color:${condColor(cur)}">${cur}℃ · ${condLabel(cur)}</div>
+        <div class="beaker"><div class="glass"><div class="liquid" id="liquid"></div></div></div>
+        <div class="beaker-status" id="bstatus">${isM?'반응 완료':'반응 전 (대기)'}</div>
+        <button class="btn btn-primary" id="measureBtn" style="padding:8px 16px; font-size:13px;">${isM?'다시 측정':'반응 측정'}</button>
+      </div>
+      <div>
+        <div class="readout">측정된 반응 속도</div>
+        <div><span class="big num" id="rate">${isM?Math.round(val):'—'}</span> <span class="unit">상대값 (37℃ = 100)</span></div>
+        <p class="muted" id="hint" style="margin-top:10px;">${isM?interpret(cur):'‘반응 측정’을 누르면 이 온도에서 과산화수소를 넣어 반응을 시작합니다.'}</p>
+      </div>
+    </div>
+    <div class="nav"><button class="btn btn-ghost" data-go="1">← 이전</button>
+      <button class="btn btn-primary" data-go="3" ${done<CONDS.length?'disabled':''}>결과 곡선 보기 →</button></div>
+    ${done<CONDS.length?'<p class="muted" style="text-align:right; margin-top:8px;">모든 온도를 측정하면 다음으로 넘어갈 수 있어요.</p>':''}`;
+  },
+
+  3:()=>`
+    <h2>온도–반응 속도 곡선</h2>
+    <p class="lead">측정 결과를 이으면 종 모양의 곡선이 나타납니다. 저온과 고온에서 모두 반응 속도가 낮다는 점에 주목하세요.</p>
+    ${curveSVG()}
+    <div class="callout">저온(0℃)과 고온(80℃)에서 <b>둘 다 거품이 적게</b> 발생합니다. 여기까지만 보면 “온도가 벗어나면 효소가 망가진다”고 생각하기 쉽습니다. 정말 그럴까요? 다음 단계에서 확인합니다.</div>
+    <div class="nav"><button class="btn btn-ghost" data-go="2">← 이전</button><button class="btn btn-primary" data-go="4">온도 복귀 검증 →</button></div>`,
+
+  4:()=>{
+    const T = state.verifyTemp;
+    const returned = state.returned;
+    const a = processed(T), b = recovered(T);
+    const shownRate = returned ? b : a;
+    let verdict='', vcls='', why='';
+    if(T===37){ verdict='최적 온도 — 기준 상태'; vcls='opt'; why='37℃는 효소가 가장 활발히 작용하는 온도입니다.'; }
+    else if(b>=MAXREF*0.7){
+      verdict='활성 회복됨 → 가역적'; vcls='rev';
+      why='저온에서는 단백질의 입체 구조가 그대로 유지된 채 분자 운동에너지만 줄어들어 효소·기질의 충돌이 적었던 것입니다. 따라서 적정 온도로 다시 데우면(재가온) 운동이 활발해져 활성이 돌아옵니다.';
+    } else {
+      verdict='활성 회복 안 됨 → 비가역적'; vcls='irrev';
+      why='고온에서는 단백질의 입체 구조를 유지하던 수소 결합 등 비공유 결합이 끊어져 활성 부위의 모양 자체가 무너집니다(변성). 한번 풀린 구조는 다시 식혀도(냉각) 원래대로 접히지 않아 활성이 돌아오지 않습니다.';
+    }
+    return `
+    <h2>온도 복귀 검증 <span style="font-weight:600; font-size:14px; color:var(--gray)">— 재가온(혹은 냉각)</span></h2>
+    <p class="lead">처리할 온도를 고른 뒤 <b>‘37℃로 되돌리기’</b>를 눌러, 효소를 적정 온도로 가져갔을 때 활성이 돌아오는지 직접 확인해 보세요. 저온은 데우고(재가온), 고온은 식혀서(냉각) 같은 37℃로 맞춥니다.</p>
+    <div class="measure-list" id="vpills">
+      ${CONDS.filter(t=>t!==37).map(t=>`<button class="pill ${t===T?'active':''} ${state.verified[t]?'measured':''}" data-vtemp="${t}">${t}℃ · ${condLabel(t)} ${state.verified[t]?'✓':''}</button>`).join('')}
+    </div>
+    <div class="measure" style="margin-top:16px;">
+      <div class="beaker-wrap">
+        <div class="thermo" style="color:${returned?'var(--ink)':condColor(T)}">${returned?'37℃ 로 되돌림':T+'℃ · '+condLabel(T)}</div>
+        <div class="beaker"><div class="glass"><div class="liquid" id="vliquid"></div></div></div>
+        <div class="beaker-status">${returned?(T<37?'재가온':'냉각')+' 후 측정':T+'℃ 처리 상태'}</div>
+        <button class="btn ${returned?'btn-ghost':'btn-primary'}" id="returnBtn" style="padding:8px 16px; font-size:13px;">
+          ${returned?'↺ 처리 상태로':'37℃로 되돌리기'}
+        </button>
+      </div>
+      <div>
+        <div class="readout">${returned?'37℃로 되돌린 뒤 활성':T+'℃에서 측정한 활성'}</div>
+        <div><span class="big num" id="vrate">${Math.round(shownRate)}</span> <span class="unit">상대값 (37℃ = 100)</span></div>
+        <div style="margin-top:12px; display:flex; gap:14px; font-size:12.5px; color:var(--gray);">
+          <span>처리 시 <b class="num" style="color:${condColor(T)}; font-size:15px;">${Math.round(a)}</b></span>
+          <span>복귀 후 <b class="num" style="color:var(--ink); font-size:15px;">${returned?Math.round(b):'—'}</b></span>
+        </div>
+        ${returned?`<p style="margin-top:12px;"><span class="tag ${vcls}" style="font-size:12px;">${verdict}</span></p><p class="muted" style="margin-top:8px; font-size:13px;">${why}</p>`:'<p class="muted" style="margin-top:12px;">버튼을 눌러 적정 온도로 되돌려 보세요.</p>'}
+      </div>
+    </div>
+    <p class="muted" style="margin-top:14px; font-size:13px;">여러 온도를 직접 되돌려 본 뒤, 다음 단계에서 전체 결과를 그래프로 비교합니다.</p>
+    <div class="nav"><button class="btn btn-ghost" data-go="3">← 이전</button><button class="btn btn-primary" data-go="5">검증 결과 그래프 →</button></div>`;
+  },
+
+  5:()=>`
+    <h2>검증 결과 — 처리 시 vs 37℃ 복귀 후</h2>
+    <p class="lead">온도별로 ‘처리 직후의 활성’과 ‘37℃로 되돌린 뒤의 활성’을 나란히 비교했습니다. 저온 쪽은 되돌렸을 때 막대가 크게 올라오고(회복), 고온 쪽은 그대로 낮습니다(회복 안 됨).</p>
+    <div class="legend">
+      <span><i style="background:#9fb6cf"></i>처리 온도에서 측정</span>
+      <span><i style="background:var(--ink)"></i>37℃로 되돌린 뒤 측정</span>
+    </div>
+    ${pairSVGbars()}
+    <div class="callout">
+      <b>왜 이렇게 갈리나요?</b><br>
+      · <b>저온(0~20℃)</b> — 추울 때는 분자의 운동에너지가 작아 효소와 과산화수소가 부딪히는 횟수가 줄어 반응이 느릴 뿐, 효소의 <b>구조는 멀쩡</b>합니다. 그래서 데우면 곧바로 활성이 돌아옵니다. <b>가역적</b>입니다.<br>
+      · <b>고온(50~80℃)</b> — 뜨거우면 단백질 구조를 잡아 주던 비공유 결합이 끊어져 활성 부위가 풀려 버립니다(<b>변성</b>). 풀린 구조는 식혀도 다시 접히지 않아 활성이 돌아오지 않습니다. <b>비가역적</b>입니다.<br>
+      · 특히 50℃는 처리 직후엔 거품이 조금 나와 ‘덜 망가진 것처럼’ 보이지만, 37℃로 되돌리면 오히려 더 낮아집니다. 고온에서의 빠른 분자 운동이 잠깐 반응을 보탰을 뿐, 이미 변성이 진행됐기 때문입니다.
+    </div>
+    <div class="nav"><button class="btn btn-ghost" data-go="4">← 검증 다시</button><button class="btn btn-primary" data-go="6">정리 →</button></div>`,
+
+  6:()=>`
+    <h2>정리</h2>
+    <p class="lead">저온과 고온에서 반응 속도가 모두 낮아지지만, 그 원인과 ‘되돌릴 수 있는가’는 서로 다릅니다.</p>
+    <div class="summary-grid">
+      <div class="sbox cold"><h3>저온에서의 감소 — 가역적</h3><p>구조는 유지된 채 분자 운동에너지가 줄어 효소·기질의 충돌 빈도가 낮아진 것입니다. 데우면 활성이 돌아옵니다.</p></div>
+      <div class="sbox hot"><h3>고온에서의 감소 — 비가역적</h3><p>비공유 결합이 끊겨 단백질의 입체 구조가 변성된 것입니다. 식혀도 활성이 돌아오지 않습니다.</p></div>
+    </div>
+    <div class="callout">표준 실험은 ‘저온·고온 모두 활성이 낮다’는 결과만 보여 주어, 두 현상을 같은 원인으로 오해하기 쉽습니다. 하지만 <b>온도를 되돌리는 한 단계</b>를 더하면 둘이 전혀 다른 원리임이 드러납니다. 같은 실험이라도 어떻게 설계하느냐에 따라 보이는 것이 달라집니다.</div>
+    <div class="nav"><button class="btn btn-ghost" data-go="0">처음으로</button><button class="btn btn-primary" data-go="4">검증 다시 보기</button></div>`
+};
+
+/* ---------- 보조: 측정 해석 문구 ---------- */
+function interpret(T){
+  if(T<37) return `저온이라 분자 운동이 느려 반응 속도가 낮습니다. 구조는 유지되고 있습니다.`;
+  if(T===37) return `최적 온도에 가까워 반응 속도가 가장 높습니다.`;
+  if(T<=50) return `고온이라 일부 효소가 변성되기 시작해 반응 속도가 떨어집니다.`;
+  return `고온으로 대부분의 효소가 변성되어 반응이 거의 일어나지 않습니다.`;
+}
+
+/* ---------- 결과 곡선 SVG ---------- */
+function curveSVG(){
+  const W=680,H=240,pl=42,pr=16,pt=16,pb=34;
+  const ix=t=>pl+(t/80)*(W-pl-pr);
+  const iy=v=>pt+(1-v/100)*(H-pt-pb);
+  const pts=CONDS.map(t=>[ix(t),iy(processed(t))]);
+  const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  let g='';
+  for(let v=0;v<=100;v+=25){ g+=`<line class="gridline" x1="${pl}" y1="${iy(v)}" x2="${W-pr}" y2="${iy(v)}"/><text class="axis-label" x="${pl-8}" y="${iy(v)+3}" text-anchor="end">${v}</text>`; }
+  let xl='';
+  CONDS.forEach(t=>{ xl+=`<text class="axis-label" x="${ix(t)}" y="${H-pb+16}" text-anchor="middle">${t}</text>`; });
+  let dots=pts.map((p,i)=>`<circle class="dot" cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${condColor(CONDS[i])}"/>`).join('');
+  return `<svg class="curve-box" viewBox="0 0 ${W} ${H}" role="img" aria-label="온도에 따른 반응 속도 곡선">
+    ${g}
+    <line class="axis" x1="${pl}" y1="${pt}" x2="${pl}" y2="${H-pb}"/>
+    <line class="axis" x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}"/>
+    <path class="curve-path" d="${path}"/>
+    ${dots}
+    ${xl}
+    <text class="axis-label" x="${(W)/2}" y="${H-2}" text-anchor="middle">온도(℃)</text>
+    <text class="axis-label" x="14" y="${pt+4}" transform="rotate(-90 14 ${pt+4})" text-anchor="end">반응 속도(상대값)</text>
+  </svg>`;
+}
+
+/* ---------- 복귀 검증: 짝 막대 ---------- */
+function pairSVGbars(){
+  return `<div class="pair-bars">
+    ${CONDS.map(t=>{
+      const a=processed(t), b=recovered(t);
+      const ha=Math.max(2,(a/100)*100), hb=Math.max(2,(b/100)*100);
+      const up = b - a > 6;   // 되돌렸을 때 뚜렷이 올라갔는가
+      return `<div class="paircol">
+        <div class="duo">
+          <div class="barwrap"><span class="barval" style="color:#7d93ad">${Math.round(a)}</span><div class="bar" style="height:${ha}%; background:#9fb6cf"></div></div>
+          <div class="barwrap"><span class="barval" style="color:var(--ink)">${Math.round(b)}${up?' ↑':''}</span><div class="bar" style="height:${hb}%; background:var(--ink)"></div></div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="xlabels">
+    ${CONDS.map(t=>`<span style="color:${condColor(t)}">${t}℃</span>`).join('')}
+  </div>
+  <div class="xlabels" style="padding-top:2px;">
+    ${CONDS.map(t=>{
+      const b=recovered(t); let cls,txt;
+      if(t===37){cls='opt';txt='기준';}
+      else if(b>=MAXREF*0.7){cls='rev';txt='가역';}
+      else{cls='irrev';txt='비가역';}
+      return `<span><span class="tag ${cls}">${txt}</span></span>`;
+    }).join('')}
+  </div>`;
+}
+
+/* ---------- 거품 애니메이션 ---------- */
+function paintBubbles(liquid, rate, rgb){
+  if(!liquid) return;
+  liquid.innerHTML='';
+  liquid.style.background = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},.14)`;
+  const n = Math.max(0, Math.round((rate/100)*34));   // 거품 개수 ∝ 반응 속도 (고온이면 거의 0)
+  for(let i=0;i<n;i++){
+    const b=document.createElement('div');
+    b.className='bubble';
+    const size=7+Math.random()*10;                // 7~17px
+    b.style.width=size+'px'; b.style.height=size+'px';
+    b.style.left=(8+Math.random()*82)+'%';
+    b.style.background=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+    b.style.opacity=0.85;
+    b.style.animationDuration=(1.0+Math.random()*1.1)+'s';
+    b.style.animationDelay=(Math.random()*1.0)+'s';
+    liquid.appendChild(b);
+  }
+}
+function rgbOf(T){ return T<37?[46,111,183] : (T>37?[192,57,43] : [46,139,111]); }
+function runBubbles(T, liquidEl){
+  paintBubbles(liquidEl || document.getElementById('liquid'), processed(T), rgbOf(T));
+}
+
+/* ---------- 측정 애니메이션(숫자 카운트업) ---------- */
+function animateRate(target){
+  const el=document.getElementById('rate');
+  if(!el) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){ el.textContent=Math.round(target); return; }
+  let cur=0; const t0=performance.now(); const dur=700;
+  function tick(now){
+    const k=Math.min(1,(now-t0)/dur);
+    el.textContent=Math.round(target*(0.5-0.5*Math.cos(Math.PI*k)));
+    if(k<1) requestAnimationFrame(tick); else el.textContent=Math.round(target);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- 이벤트 ---------- */
+function attachHandlers(){
+  panel.querySelectorAll('[data-go]').forEach(b=>{
+    b.onclick=()=>{ step=parseInt(b.dataset.go,10); render(); };
+  });
+  // 측정 단계
+  const pills=panel.querySelectorAll('.pill');
+  pills.forEach(p=>{
+    p.onclick=()=>{ state.current=parseInt(p.dataset.temp,10); render(); };
+  });
+  const liquidEl=document.getElementById('liquid');
+  if(liquidEl){
+    if(state.measured[state.current]!==undefined){
+      runBubbles(state.current, liquidEl);            // 이미 측정한 온도 → 결과 거품 표시
+    } else {
+      liquidEl.innerHTML='';                          // 대기 상태 → 거품 없음
+      liquidEl.style.background='rgba(21,50,91,.05)';
+    }
+  }
+  const mb=document.getElementById('measureBtn');
+  if(mb){
+    mb.onclick=()=>{
+      const T=state.current;
+      const firstTime = state.measured[T]===undefined;
+      runBubbles(T);                                  // 반응 시작 → 거품 발생
+      const v=processed(T);
+      state.measured[T]=v;
+      animateRate(v);
+      const hint=document.getElementById('hint'); if(hint) hint.textContent=interpret(T);
+      const bs=document.getElementById('bstatus'); if(bs) bs.textContent='반응 완료';
+      setTimeout(()=>{
+        if(firstTime){
+          const next=CONDS.find(t=>state.measured[t]===undefined);
+          if(next!==undefined) state.current=next;    // 새 측정일 때만 다음 온도로 이동
+        }
+        render();
+      },950);
+    };
+  }
+  // 검증 단계 핸들러
+  const vliquid=document.getElementById('vliquid');
+  if(vliquid){
+    const T=state.verifyTemp;
+    if(state.returned) paintBubbles(vliquid, recovered(T), [21,50,91]);
+    else paintBubbles(vliquid, processed(T), rgbOf(T));
+  }
+  panel.querySelectorAll('[data-vtemp]').forEach(p=>{
+    p.onclick=()=>{ state.verifyTemp=parseInt(p.dataset.vtemp,10); state.returned=false; render(); };
+  });
+  const rb=document.getElementById('returnBtn');
+  if(rb){
+    rb.onclick=()=>{
+      state.returned=!state.returned;
+      if(state.returned) state.verified[state.verifyTemp]=true;   // 되돌려 본 온도 기록
+      render();
+      if(state.returned) animateRate(recovered(state.verifyTemp));
+    };
+  }
+}
+
+/* ---------- 시작 ---------- */
+state.current=CONDS[0];
+render();
+</script>
+</body>
+</html>
